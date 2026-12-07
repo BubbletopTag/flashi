@@ -1,0 +1,104 @@
+{
+ "title": "Taquería (practice)",
+ "source": "mini.mp3",
+ "lines": [
+  {
+   "start": 0.6,
+   "end": 5.26,
+   "es": "Buenas tardes, {quisiera} dos tacos de pastor, por favor.",
+   "en": "Good afternoon, I'd like two al pastor tacos, please.",
+   "vocab": [
+    {
+     "term": "quisiera",
+     "meaning": "I would like",
+     "examples": [
+      {
+       "es": "{Quisiera} un café, por favor.",
+       "en": "{I'd like} a coffee, please."
+      },
+      {
+       "note": "More polite than \"quiero\" (I want)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "start": 6.16,
+   "end": 8.36,
+   "es": "¿Los quiere {con todo}?",
+   "en": "Do you want them with everything?",
+   "vocab": [
+    {
+     "term": "con todo",
+     "meaning": "with everything",
+     "examples": [
+      {
+       "note": "At a taquería it means with all the toppings."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "start": 9.26,
+   "end": 13.32,
+   "es": "Sí, con cebolla y cilantro, pero {sin} piña.",
+   "en": "Yes, with onion and cilantro, but no pineapple.",
+   "vocab": [
+    {
+     "term": "sin",
+     "meaning": "without",
+     "examples": [
+      {
+       "es": "Un café {sin} azúcar.",
+       "en": "A coffee {without} sugar."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "start": 14.22,
+   "end": 16.19,
+   "es": "¿{Algo de tomar}?",
+   "en": "Anything to drink?",
+   "vocab": [
+    {
+     "term": "algo de tomar",
+     "meaning": "something to drink",
+     "examples": [
+      {
+       "es": "¿Quieres {algo de tomar}?",
+       "en": "Do you want {something to drink}?"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "start": 17.09,
+   "end": 20.11,
+   "es": "Una {horchata} grande, por favor.",
+   "en": "A large horchata, please.",
+   "vocab": [
+    {
+     "term": "la horchata",
+     "meaning": "horchata (a sweet rice drink)",
+     "examples": [
+      {
+       "note": "Served cold, with cinnamon."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "start": 21.01,
+   "end": 23.63,
+   "es": "Son noventa y cinco pesos.",
+   "en": "That's ninety-five pesos.",
+   "vocab": []
+  }
+ ]
+}
