@@ -15,16 +15,26 @@ import sys
 import zipfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import VOICES, accepts_en, blank, clip_text, lesson_lines, make_audio, plain, slug, strip_article, write_expected
+from common import apply_known, load_known, VOICES, accepts_en, blank, clip_text, lesson_lines, make_audio, plain, slug, strip_article, write_expected
 
 ap = argparse.ArgumentParser()
 ap.add_argument("lesson"); ap.add_argument("out"); ap.add_argument("code")
 ap.add_argument("--title", default=None); ap.add_argument("--group", default="Spanish phrases")
 ap.add_argument("--dialect", default="mx", choices=sorted(VOICES)); ap.add_argument("--rate", default="-10%")
 ap.add_argument("--answer-with", default="term", choices=["term", "definition"])
+ap.add_argument("--known", help="known-words.txt: words the user already knows")
+ap.add_argument("--skip-known", action="store_true", help="drop known words instead of stopping")
 a = ap.parse_args()
 
 lines = lesson_lines(json.load(open(a.lesson, encoding="utf8")))
+if a.known:
+    new_lines, dropped = apply_known(lines, load_known(a.known))
+    if dropped and not a.skip_known:
+        sys.exit(f"{len(dropped)} vocab words are already known: {', '.join(dropped)}.\n"
+                 "Remove them from the lesson, or pass --skip-known to drop them.")
+    if dropped:
+        print(f"skipped {len(dropped)} known words: {', '.join(dropped)}")
+    lines = new_lines
 cards, seen = [], set()
 for l in lines:
     for v in l.get("vocab", []):

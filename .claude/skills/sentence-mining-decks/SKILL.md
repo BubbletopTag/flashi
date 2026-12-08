@@ -25,6 +25,11 @@ Scripts are in `scripts/`; formats and hard-won details are in `reference/`. `$S
   `examples/mini/` is synthetic and safe.
 - **Their words first.** If the user gives words they do not know, those are the vocab. Do not regenerate picks they
   already accepted. Offer extras as a separate "More" deck instead of padding.
+- **Skip words they already know.** Keep the user's `known-words.txt` (their own data: out of the repo; ask for last
+  time's file at the start, and send the updated one back with the decks). Do not pick or highlight those words, and
+  let the builders enforce it with `--known`. Sentences containing known words still get cards. When the user lists
+  the words they do not know, that list already does most of this; the file mainly guards the words you pick yourself.
+  See `reference/known-words.md`.
 - **Production, not just recognition.** Word-list decks have both directions, and Flashlet is set to quiz the Spanish
   (`answerWith: "term"`). The user can dictate Spanish answers with their phone's Spanish keyboard.
 - **Say what was and was not checked.** The decks are checked in the real apps on a phone-sized browser and with
@@ -58,11 +63,13 @@ ffmpeg is needed. The first Whisper run downloads `large-v3-turbo` (a couple of 
    `en`, mark the taught words with `{braces}`, and add `vocab` with meanings, one or two examples (your own
    sentences) and notes. Remove each `check` flag once the line is confirmed. Format: `reference/lesson-format.md`.
    If the user has not said which words they do not know, ask for them or pick the words needed to follow the story.
+   When done, `known_words.py check KNOWN.txt LESSON.json` lists vocab and highlights they already know.
 4. **Build the Flashi decks.**
-   `build_sentence_decks.py LESSON.json MEDIA OUT CODE [--parent Spanish]` makes `CODE_sentences.apkg` and
-   `CODE_words.apkg`. It refuses a lesson with empty English.
+   `build_sentence_decks.py LESSON.json MEDIA OUT CODE [--parent Spanish] [--known KNOWN.txt]` makes
+   `CODE_sentences.apkg` and `CODE_words.apkg`. It refuses a lesson with empty English, and one that teaches known words
+   unless you add `--skip-known`.
 5. **Build the Flashlet words deck.**
-   `build_lesson_flashlet.py LESSON.json OUT/CODE_words.flashlet.zip CODE --title "..." [--dialect mx|pr|us]`.
+   `build_lesson_flashlet.py LESSON.json OUT/CODE_words.flashlet.zip CODE --title "..." [--dialect mx|pr|us] [--known KNOWN.txt]`.
 6. **Verify** (below), then **deliver**.
 
 ## B. From a word list (chat, screenshot, theme)
@@ -73,6 +80,8 @@ ffmpeg is needed. The first Whisper run downloads `large-v3-turbo` (a couple of 
    in the hint. Put the terms the user asked for in one deck and any extras in a second "More" deck.
 2. `build_wordlist_decks.py WORDLIST.py OUT` makes `NAME.apkg` (two cards per term) and `NAME.flashlet.zip`.
 3. Verify, then deliver. For a dialect variant, copy the list and change `DIALECT` and the words that differ.
+   Words the user asked for are never dropped silently: run `known_words.py check KNOWN.txt WORDLIST.py` and mention
+   any that were already known.
 
 ## Verify before sending
 
@@ -92,7 +101,8 @@ ffmpeg is needed. The first Whisper run downloads `large-v3-turbo` (a couple of 
 
 ## Deliver
 
-SendUserFile the `.apkg` and the `.flashlet.zip` (not the media folder). Then tell the user, briefly: what each file
+Record what was taught (`known_words.py add KNOWN.txt --from LESSON.json`), then SendUserFile the `.apkg`, the
+`.flashlet.zip` and the updated `known-words.txt` (not the media folder). Then tell the user, briefly: what each file
 contains (counts), how the cards work (front/back, both directions, audio), anything added beyond what they asked for,
 what you checked and what you could not, the notes to have a native speaker confirm, and file sizes. Mention that
 Flashi shows 20 new cards a day (Deck options, "New cards/day") when the deck is large.

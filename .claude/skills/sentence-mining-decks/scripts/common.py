@@ -127,6 +127,58 @@ def write_expected(outdir, mapping):
     json.dump(cur, open(path, "w", encoding="utf8"), ensure_ascii=False, indent=1)
 
 
+_ARTICLES = {"el", "la", "los", "las", "un", "una", "unos", "unas"}
+_SMALL = _ARTICLES | {"de", "del", "que", "a", "al", "se", "lo", "en", "y", "con", "por", "para", "me", "te", "le"}
+
+
+def term_key(term):
+    """Compare words ignoring case, accents, punctuation, a leading article and a plural -s:
+    'Los domingos' == 'domingo'. Conjugations are NOT matched (llego vs llegar): list the forms you know."""
+    ws = words(term)
+    while ws and ws[0] in _ARTICLES:
+        ws = ws[1:]
+    return " ".join(w[:-1] if len(w) > 3 and w.endswith("s") else w for w in ws)
+
+
+def load_known(path):
+    """known-words.txt: one word or phrase per line; '#' starts a comment. Returns the set of keys."""
+    keys = set()
+    for line in open(path, encoding="utf8"):
+        line = line.split("#", 1)[0].strip()
+        if line:
+            keys.add(term_key(line))
+    return keys
+
+
+def apply_known(lines, known):
+    """Drop vocab the user already knows, and the orange highlights that belonged to it.
+    Returns (new lines, [dropped terms]). The input is not changed. A line left with no vocab loses all its
+    highlights (Spanish and English). If some vocab stays, English highlights are left as written because they
+    cannot be matched to a Spanish word."""
+    import copy
+    lines, dropped = copy.deepcopy(lines), []
+    for l in lines:
+        gone = [v for v in l.get("vocab", []) if term_key(v["term"]) in known]
+        if not gone:
+            continue
+        dropped += [v["term"] for v in gone]
+        l["vocab"] = [v for v in l["vocab"] if v not in gone]
+        gone_words = set()
+        for v in gone:
+            gone_words |= set(words(v["term"])) - _SMALL
+
+        # keep the braces only on highlights that are not about a dropped word
+        def sub(m):
+            g = m.group(1)
+            about_dropped = term_key(g) in known or bool((set(words(g)) - _SMALL) & gone_words)
+            return g if about_dropped else m.group(0)
+        l["es"] = re.sub(r"\{([^}]*)\}", sub, l["es"])
+        if not l["vocab"]:
+            l["en"] = plain(l.get("en", ""))
+            l["es"] = plain(l["es"])
+    return lines, dropped
+
+
 def lesson_lines(lesson):
     """All lines of a lesson in time order. A lesson has either `lines` or `scenes[].lines`."""
     lines = list(lesson.get("lines", [])) + [l for s in lesson.get("scenes", []) for l in s.get("lines", [])]

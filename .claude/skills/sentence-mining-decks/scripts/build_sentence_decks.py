@@ -18,7 +18,7 @@ import sys
 import genanki
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import cut_clip, hl, lesson_lines, plain, slug, stable_id, strip_article, words, write_expected
+from common import apply_known, load_known, cut_clip, hl, lesson_lines, plain, slug, stable_id, strip_article, words, write_expected
 
 import json
 
@@ -26,10 +26,20 @@ ap = argparse.ArgumentParser()
 ap.add_argument("lesson"); ap.add_argument("media"); ap.add_argument("out"); ap.add_argument("code")
 ap.add_argument("--parent", default="Spanish"); ap.add_argument("--only", choices=["sentences", "words"])
 ap.add_argument("--allow-missing-en", action="store_true")
+ap.add_argument("--known", help="known-words.txt: words the user already knows")
+ap.add_argument("--skip-known", action="store_true", help="drop known words (and their highlights) instead of stopping")
 a = ap.parse_args()
 
 L = json.load(open(a.lesson, encoding="utf8"))
 lines = lesson_lines(L)
+if a.known:
+    new_lines, dropped = apply_known(lines, load_known(a.known))
+    if dropped and not a.skip_known:
+        sys.exit(f"{len(dropped)} vocab words are already known: {', '.join(dropped)}.\n"
+                 "Remove them from the lesson, or pass --skip-known to drop them and their highlights.")
+    if dropped:
+        print(f"skipped {len(dropped)} known words: {', '.join(dropped)}")
+    lines = new_lines
 media_dir = os.path.join(a.out, "media"); os.makedirs(media_dir, exist_ok=True)
 
 missing = [l for l in lines if not l.get("en", "").strip()]
